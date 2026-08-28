@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#132c39">
+  <meta name="description" content="Klidná hlídka kočičí průzkumné jednotky.">
+  <meta name="app-build" content="dev">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Kočičí hlídka</title>
+</head>
+<body>
+  <main id="game-shell" aria-label="Kočičí hlídka">
+    <canvas id="game" width="1280" height="720" aria-label="Cvičiště s průzkumnými drony"></canvas>
+
+    <section id="hud" aria-live="polite">
+      <div class="status-panel glass">
+        <div class="eyebrow"><span class="status-dot"></span> HLÍDKA 01</div>
+        <div class="score"><span id="score">0</span><span class="score-total"> / 10</span></div>
+        <div id="stars" class="stars" aria-label="Označené drony"></div>
+      </div>
+
+      <div class="top-actions">
+        <button id="sound-toggle" class="icon-button glass" type="button" aria-label="Vypnout zvuk">◖))</button>
+        <button id="motion-toggle" class="icon-button glass" type="button" aria-label="Vypnout jemné vibrace">⌁</button>
+      </div>
+
+      <div id="radio" class="radio glass">
+        <div class="crew-feed" aria-hidden="true">
+          <canvas id="mica-portrait" width="112" height="112"></canvas>
+          <span class="crew-scan"></span>
+        </div>
+        <div><small>VELITELKA MÍCA</small><strong id="message">Připravená k hlídce.</strong></div>
+      </div>
+
+      <div id="reading-card" class="reading-card" hidden aria-live="polite">
+        <span class="reading-icon" id="reading-icon">🛸</span>
+        <strong id="reading-word">DRON</strong>
+      </div>
+      <button id="reading-replay" class="reading-replay" type="button" hidden aria-label="Přečíst kartičku znovu">↻ ČTI</button>
+
+      <button id="pulse-button" class="pulse-button" type="button" aria-label="Vyslat označovací impuls">
+        <span class="pulse-ring"></span>
+        <span class="pulse-icon">⌾</span>
+        <strong>IMPULS</strong>
+      </button>
+    </section>
+
+    <section id="start-screen" class="modal-screen visible">
+      <div class="mission-card glass">
+        <div class="unit-mark">🐾</div>
+        <p class="eyebrow">KOČIČÍ PRŮZKUMNÁ JEDNOTKA</p>
+        <h1>FELINE DRONE<br><span>PATROL</span></h1>
+        <p class="brief">Označ 10 cvičných dronů bezpečným modrým impulsem.</p>
+        <div class="instruction"><span>1</span> Najdi dron <b>·</b> <span>2</span> Klepni na něj</div>
+        <button id="start-button" class="primary-button" type="button">SPUSTIT HLÍDKU <i>›</i></button>
+        <small>Bez spěchu. Bez prohry. Jen klidná hlídka.</small>
+        <button id="parent-button" class="parent-link" type="button">PRO RODIČE · PODRŽET</button>
+      </div>
+    </section>
+
+    <section id="complete-screen" class="modal-screen">
+      <div class="mission-card complete-card glass">
+        <div class="badge"><span>★</span><b>01</b></div>
+        <p class="eyebrow">VŠECHNY DRONY OZNAČENY</p>
+        <h1>HLÍDKA<br><span>HOTOVÁ</span></h1>
+        <p class="brief">Výborná práce! Cvičiště je zase klidné.</p>
+        <div class="reward-row"><span>★</span><span>★</span><span>★</span></div>
+        <button id="replay-button" class="primary-button" type="button">ZNOVU NA HLÍDKU <i>↻</i></button>
+      </div>
+    </section>
+
+    <section id="parent-screen" class="modal-screen parent-screen" aria-hidden="true">
+      <div class="mission-card parent-card glass" role="dialog" aria-modal="true" aria-labelledby="parent-title">
+        <button id="parent-close" class="modal-close" type="button" aria-label="Zavřít">×</button>
+        <p class="eyebrow">RODIČOVSKÉ NASTAVENÍ</p>
+        <h2 id="parent-title">Hlídka a čtení</h2>
+        <div class="settings">
+          <div class="setting">
+            <label for="setting-cards">Čtecí kartičky</label>
+            <div class="segmented" id="setting-cards" role="group" aria-label="Čtecí kartičky">
+              <button type="button" data-setting="cards" data-value="on">ZAPNUTO</button>
+              <button type="button" data-setting="cards" data-value="off">VYPNUTO</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label for="setting-level">Obtížnost čtení</label>
+            <div class="segmented" id="setting-level" role="group" aria-label="Obtížnost čtení">
+              <button type="button" data-setting="level" data-value="words">SLOVA</button>
+              <button type="button" data-setting="level" data-value="phrases" disabled title="Připravuje se">KRÁTKÉ POKYNY</button>
+              <button type="button" data-setting="level" data-value="steps" disabled title="Připravuje se">DVA KROKY</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label for="setting-hint">Síla nápovědy</label>
+            <div class="segmented" id="setting-hint" role="group" aria-label="Síla nápovědy">
+              <button type="button" data-setting="hint" data-value="strong">SILNÁ</button>
+              <button type="button" data-setting="hint" data-value="soft">JEMNÁ</button>
+              <button type="button" data-setting="hint" data-value="off">VYPNUTÁ</button>
+            </div>
+          </div>
+          <div class="setting">
+            <label for="setting-vehicle">Život vozidla</label>
+            <div class="segmented" id="setting-vehicle" role="group" aria-label="Život vozidla">
+              <button type="button" data-setting="vehicle" data-value="on">ZAPNUTO</button>
+              <button type="button" data-setting="vehicle" data-value="off">KLIDNÉ</button>
+            </div>
+          </div>
+        </div>
+        <p class="settings-note">Nastavení zůstává pouze v tomto zařízení. Misi lze vždy dokončit i bez čtení.</p>
+        <p class="eyebrow">DIAGNOSTIKA</p>
+        <dl class="diagnostics">
+          <div><dt>Build</dt><dd id="build-number">dev</dd></div>
+          <div><dt>Připojení</dt><dd id="network-status">—</dd></div>
+          <div><dt>Offline režim</dt><dd id="worker-status">—</dd></div>
+        </dl>
+        <p id="diagnostic-message" class="diagnostic-message" aria-live="polite"></p>
+        <div class="parent-actions">
+          <button id="check-update" class="secondary-button" type="button">ZKONTROLOVAT AKTUALIZACI</button>
+          <button id="clear-cache" class="danger-button" type="button">VYČISTIT HERNÍ CACHE</button>
+        </div>
+        <div id="clear-confirmation" class="clear-confirmation" hidden>
+          <p>Smažou se pouze offline soubory této hry. Nastavení zařízení ani jiná data se nezmění.</p>
+          <button id="confirm-clear-cache" class="danger-button confirm" type="button">POTVRDIT VYČIŠTĚNÍ</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="update-offer" class="update-offer glass" role="status" aria-live="polite" hidden>
+      <div><small>NOVÁ VERZE JE PŘIPRAVENA</small><strong>Aktualizovat Kočičí hlídku?</strong></div>
+      <button id="apply-update" type="button">AKTUALIZOVAT</button>
+      <button id="later-update" type="button">POZDĚJI</button>
+    </aside>
+
+    <div id="rotate-note">↻ &nbsp; Otoč tablet na šířku</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "feline-drone-patrol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check game.js && node --check sw.js && node --check scripts/build.mjs && node --check scripts/verify-build.mjs",
+    "verify": "node scripts/verify-build.mjs"
+  }
+}

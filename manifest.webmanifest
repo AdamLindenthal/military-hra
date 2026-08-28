@@ -1,0 +1,15 @@
+{
+  "name": "Feline Drone Patrol",
+  "short_name": "Kočičí hlídka",
+  "description": "Bezpečná průzkumná hlídka na cvičišti.",
+  "lang": "cs",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#071820",
+  "theme_color": "#132c39",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
